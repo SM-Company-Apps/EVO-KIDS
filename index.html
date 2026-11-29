@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVO Kids V1 — SM Company</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2313172a'/><path d='M28 24h20l14 20 20-20v14L62 58 46 42v10h12v12H46v12h24v12H28V24z' fill='%2338bdf8'/><polygon points='78,12 81,20 89,20 83,25 85,33 78,28 71,33 73,25 67,20 75,20' fill='%23facc15'/></svg>">
+<style>
+  :root {
+    --bg: #0f1324;
+    --bg-card: #181e38;
+    --bg-card-hover: #20284a;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #38bdf8;
+    --secondary: #a855f7;
+    --accent: #facc15;
+    --success: #22c55e;
+    --danger: #f43f5e;
+    --pink: #f472b6;
+    --radius: 20px;
+  }
+
+  body.theme-girl {
+    --primary: #f472b6;
+    --secondary: #a855f7;
+    --accent: #facc15;
+    --bg: #161128;
+    --bg-card: #221a3d;
+    --bg-card-hover: #2d2350;
+  }
+
+  body.theme-boy {
+    --primary: #38bdf8;
+    --secondary: #6366f1;
+    --accent: #facc15;
+    --bg: #0e1526;
+    --bg-card: #16213b;
+    --bg-card-hover: #1e2d50;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.3s ease;
+  }
+
+  canvas#bgCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(24, 30, 56, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge-kids {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .stats-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill.keys {
+    border-color: rgba(250, 204, 21, 0.45);
+    color: #fde047;
+  }
+
+  .pill.stars {
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #eab308, #f59e0b);
+    color: #1e1b08;
+  }
+
+  .btn-sm {
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    border-radius: 11px;
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Onboarding */
+  .onboarding-card {
+    max-width: 500px;
+    margin: 30px auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+
+  .form-group {
+    text-align: left;
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .input, select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(10, 14, 28, 0.7);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+
+  .input:focus, select:focus {
+    border-color: var(--primary);
+  }
+
+  .gender-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .gender-option {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: 800;
+    transition: all 0.2s ease;
+  }
+
+  .gender-option.selected {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.15);
+    transform: scale(1.02);
+  }
+
+  .gender-option.selected.girl {
+    border-color: #f472b6;
+    background: rgba(244, 114, 182, 0.18);
+  }
+
+  /* Hub Grid */
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.18));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  body.theme-girl .hero-banner {
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.2), rgba(168, 85, 247, 0.22));
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .progress-track {
+    height: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .app-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-card:hover {
+    transform: translateY(-4px);
+    background: var(--bg-card-hover);
+    border-color: var(--primary);
+  }
+
+  .app-icon {
+    font-size: 2.3rem;
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+
+  .app-card h3 {
+    font-size: 1.12rem;
+    margin-bottom: 4px;
+  }
+
+  .app-card p {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  .card-tag {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Module Layout */
+  .module-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    margin-bottom: 10px;
+  }
+
+  .list-item.done {
+    opacity: 0.65;
+    border-color: rgba(34, 197, 94, 0.4);
+  }
+
+  .row-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* Arcade & Games */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .game-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .game-box.locked {
+    border-color: rgba(250, 204, 21, 0.35);
+    background: rgba(24, 30, 56, 0.55);
+  }
+
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 340px;
+    margin: 16px auto;
+  }
+
+  .mem-tile {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid var(--border);
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .mem-tile.revealed {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--primary);
+  }
+
+  .space-arena {
+    position: relative;
+    height: 250px;
+    background: radial-gradient(circle at center, #1e293b, #090d1a);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin: 14px 0;
+  }
+
+  .space-target {
+    position: absolute;
+    font-size: 2.1rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s ease;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1e293b;
+    border: 1px solid var(--primary);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 16px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    z-index: 99;
+    transform: translateY(120px);
+    opacity: 0;
+    transition: all 0.25s ease;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar" id="topbar" style="display:none;">
+    <div class="brand" onclick="goHub()">
+      <svg width="36" height="36" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="evoKidsGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#facc15"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="24" fill="#13172a"/>
+        <path d="M26 24h18l14 20 18-20v14L58 58 44 42v10h12v12H44v12h24v12H26V24z" fill="url(#evoKidsGrad)"/>
+        <polygon points="80,10 83,18 91,18 85,23 87,31 80,26 73,31 75,23 69,18 77,18" fill="#facc15"/>
+      </svg>
+      <div>
+        <div class="brand-title">EVO <span class="badge-kids">KIDS</span></div>
+        <div style="font-size:0.74rem; color:var(--text-muted);" id="headerSubtitle">SM Company</div>
+      </div>
+    </div>
+
+    <div class="stats-pill-group">
+      <div class="pill">⭐ Nivel <span id="topLevel">1</span></div>
+      <div class="pill stars">🪙 <span id="topCoins">0</span></div>
+      <div class="pill keys">🔑 <span id="topKeys">0</span> Llaves</div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleSound()" id="soundBtn">🔊</button>
+      <button class="btn btn-ghost btn-sm" onclick="goHub()">🏠 Inicio</button>
+    </div>
+  </header>
+
+  <!-- ONBOARDING SCREEN -->
+  <section id="screen-onboarding" class="screen active">
+    <div class="onboarding-card">
+      <svg width="64" height="64" viewBox="0 0 100 100" style="margin-bottom:10px;">
+        <defs>
+          <linearGradient id="evoKidsGradBig" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#facc15"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="26" fill="#13172a"/>
+        <path d="M26 24h18l14 20 18-20v14L58 58 44 42v10h12v12H44v12h24v12H26V24z" fill="url(#evoKidsGradBig)"/>
+        <polygon points="80,10 83,18 91,18 85,23 87,31 80,26 73,31 75,23 69,18 77,18" fill="#facc15"/>
+      </svg>
+      <h1 style="font-size:1.7rem; margin-bottom:6px;">¡Bienvenido a EVO Kids!</h1>
+      <p style="color:var(--text-muted); font-size:0.94rem; margin-bottom:20px;">
+        Cumple tus misiones y retos para ganar <strong>Llaves 🔑</strong> y desbloquear juegos geniales.
+      </p>
+
+      <div class="form-group">
+        <label>¿Cómo te llamas?</label>
+        <input type="text" id="obName" class="input" placeholder="Escribe tu nombre...">
+      </div>
+
+      <div class="form-group">
+        <label>¿Cuántos años tienes?</label>
+        <input type="number" id="obAge" class="input" min="4" max="15" placeholder="Ej. 9">
+      </div>
+
+      <div class="form-group">
+        <label>Elige tu perfil (Hombre / Mujer)</label>
+        <div class="gender-grid">
+          <div class="gender-option" id="optBoy" onclick="selectGender('hombre')">
+            👦 Hombre
+          </div>
+          <div class="gender-option" id="optGirl" onclick="selectGender('mujer')">
+            👧 Mujer
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" style="width:100%; margin-top:8px; padding:13px;" onclick="finishOnboarding()">
+        🚀 ¡Empezar mi aventura!
+      </button>
+    </div>
+  </section>
+
+  <!-- HUB SCREEN -->
+  <section id="screen-hub" class="screen">
+    <div class="hero-banner">
+      <div>
+        <h2 id="heroGreeting" style="font-size:1.45rem; margin-bottom:4px;">¡Hola!</h2>
+        <p id="heroRankText" style="color:var(--text-muted); font-size:0.92rem;">Explorador Nivel 1</p>
+      </div>
+      <div class="progress-bar-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700;">
+          <span>Estrellas de Nivel</span>
+          <span id="xpLabel">0 / 100 ⭐</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="xpBar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="apps-grid">
+      <div class="app-card" onclick="openModule('misiones')">
+        <span class="card-tag" id="tagMisiones">0/0</span>
+        <div class="app-icon">🎯</div>
+        <h3>Misiones del Día</h3>
+        <p>Tareas del cole, ordenar y hábitos diarios para ganar Llaves 🔑.</p>
+      </div>
+
+      <div class="app-card" onclick="openModule('estudio')">
+        <span class="card-tag">+1 🔑</span>
+        <div class="app-icon">🧠</div>
+        <h3>Retos de Estudio</h3>
+        <p>Mini-retos de mates, inglés y lectura rápida con recompensa.</p>
+      </div>
+
+      <div class="app-card" onclick="openModule('juegos')">
+        <span class="card-tag" id="tagJuegos">4 Juegos</span>
+        <div class="app-icon">🎮</div>
+        <h3>Sala Arcade</h3>
+        <p>Usa tus Llaves 🔑 para desbloquear y jugar a mini-juegos.</p>
+      </div>
+
+      <div class="app-card" onclick="openModule('aventuras')">
+        <span class="card-tag">Creativo</span>
+        <div class="app-icon">🚀</div>
+        <h3>Aventuras e Ideas</h3>
+        <p>Guarda tus historias espaciales, dibujos o inventos favoritos.</p>
+      </div>
+
+      <div class="app-card" onclick="openModule('tienda')">
+        <span class="card-tag">Premios</span>
+        <div class="app-icon">🎁</div>
+        <h3>Tienda de Premios</h3>
+        <p>Canjea tus monedas 🪙 por recompensas reales y avatares.</p>
+      </div>
+
+      <div class="app-card" onclick="openModule('perfil')">
+        <span class="card-tag" id="tagGender">Perfil</span>
+        <div class="app-icon" id="hubAvatarIcon">🦸</div>
+        <h3>Mi Héroe y Ajustes</h3>
+        <p>Tu ficha de héroe, medallas y copia de seguridad.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISIONES DEL DÍA -->
+  <section id="screen-misiones" class="screen">
+    <div class="module-header">
+      <h2>🎯 Misiones del Día</h2>
+      <button class="btn btn-ghost btn-sm" onclick="goHub()">← Volver</button>
+    </div>
+    <div class="panel">
+      <p style="color:var(--text-muted); margin-bottom:14px;">
+        Cada misión completada te da <strong>+25 ⭐</strong>, <strong>+15 🪙</strong> y <strong>+1 Llave 🔑</strong> para jugar en la Sala Arcade.
+      </p>
+      <div class="row-inline">
+        <input type="text" id="newMissionInput" class="input" style="flex:1;" placeholder="Nueva misión (ej. Hacer deberes, leer 10 páginas...)">
+        <button class="btn" onclick="addMission()">+ Añadir</button>
+      </div>
+      <div id="missionsList"></div>
+    </div>
+  </section>
+
+  <!-- RETOS DE ESTUDIO -->
+  <section id="screen-estudio" class="screen">
+    <div class="module-header">
+      <h2>🧠 Retos de Estudio</h2>
+      <button class="btn btn-ghost btn-sm" onclick="goHub()">← Volver</button>
+    </div>
+    <div class="panel">
+      <div class="row-inline">
+        <button class="btn btn-sm" onclick="setStudyMode('math')">🔢 Reto de Mates</button>
+        <button class="btn btn-sm btn-ghost" onclick="setStudyMode('english')">🇬🇧 Reto de Inglés</button>
+        <button class="btn btn-sm btn-ghost" onclick="setStudyMode('reading')">📖 Registrar Lectura</button>
+      </div>
+      <div id="studyArea" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- SALA ARCADE (JUEGOS DESBLOQUEABLES) -->
+  <section id="screen-juegos" class="screen">
+    <div class="module-header">
+      <h2>🎮 Sala Arcade</h2>
+      <button class="btn btn-ghost btn-sm" onclick="goHub()">← Volver</button>
+    </div>
+    <div class="panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <strong>Tus Llaves disponibles: <span style="color:#fde047;" id="arcadeKeysDisplay">0 🔑</span></strong>
+        <div style="font-size:0.85rem; color:var(--text-muted);">Completa misiones o retos de estudio para conseguir más llaves.</div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="openModule('misiones')">Ir a Misiones 🎯</button>
+    </div>
+
+    <div class="games-grid" id="gamesCatalog"></div>
+
+    <div id="activeGamePanel" class="panel" style="display:none; margin-top:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="activeGameTitle">Juego</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeGame()">Cerrar juego ✕</button>
+      </div>
+      <div id="activeGameBody"></div>
+    </div>
+  </section>
+
+  <!-- AVENTURAS E IDEAS -->
+  <section id="screen-aventuras" class="screen">
+    <div class="module-header">
+      <h2>🚀 Aventuras e Ideas</h2>
+      <button class="btn btn-ghost btn-sm" onclick="goHub()">← Volver</button>
+    </div>
+    <div class="panel">
+      <p style="color:var(--text-muted); margin-bottom:12px;">Escribe tus historias del espacio, ideas de inventos o cosas geniales que hayas hecho hoy.</p>
+      <div class="form-group">
+        <input type="text" id="advTitle" class="input" placeholder="Título de tu aventura o idea...">
+      </div>
+      <div class="form-group">
+        <textarea id="advText" class="input" rows="3" placeholder="Cuenta tu historia aquí..."></textarea>
+      </div>
+      <button class="btn" onclick="saveAdventure()">✨ Guardar Aventura (+20 ⭐ y +10 🪙)</button>
+      <div id="adventuresList" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- TIENDA DE PREMIOS -->
+  <section id="screen-tienda" class="screen">
+    <div class="module-header">
+      <h2>🎁 Tienda de Premios</h2>
+      <button class="btn btn-ghost btn-sm" onclick="goHub()">← Volver</button>
+    </div>
+    <div class="panel">
+      <div class="row-inline">
+        <input type="text" id="rewardName" class="input" style="flex:2;" placeholder="Nuevo premio (ej. Elegir peli, 15 min extra...)">
+        <input type="number" id="rewardCost" class="input" style="flex:1; min-width:110px;" placeholder="Monedas 🪙" min="10" step="5">
+        <button class="btn btn-gold" onclick="addReward()">+ Crear Premio</button>
+      </div>
+      <div id="rewardsList"></div>
+    </div>
+  </section>
+
+  <!-- PERFIL Y AJUSTES -->
+  <section id="screen-perfil" class="screen">
+    <div class="module-header">
+      <h2>🦸 Mi Héroe y Ajustes</h2>
+      <button class="btn btn-ghost btn-sm" onclick="goHub()">← Volver</button>
+    </div>
+    <div class="panel" id="profileSummary"></div>
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">💾 Guardar o Cargar Progreso</h3>
+      <div class="row-inline">
+        <button class="btn btn-sm" onclick="exportProgress()">⬇️ Descargar Copia (.JSON)</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+          ⬆️ Cargar Copia (.JSON)
+          <input type="file" accept=".json" style="display:none;" onchange="importProgress(event)">
+        </label>
+        <button class="btn btn-ghost btn-sm" style="color:#fda4af;" onclick="resetAll()">🗑️ Reiniciar Perfil</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'evo_kids_v1_state';
+
+let selectedGenderTemp = '';
+let soundEnabled = true;
+let activeTimer = null;
+
+const defaultState = {
+  user: null,
+  xp: 0,
+  level: 1,
+  coins: 30,
+  keys: 1,
+  missions: [
+    { id: 1, text: 'Completar los deberes del cole', done: false },
+    { id: 2, text: 'Leer 10 páginas de un libro', done: false },
+    { id: 3, text: 'Ordenar la habitación y la mochila', done: false },
+    { id: 4, text: 'Lavarse los dientes después de comer', done: false }
+  ],
+  unlockedGames: {
+    memory: true,
+    space: false,
+    mathblitz: false,
+    treasure: false
+  },
+  rewards: [
+    { id: 1, title: '🎬 Elegir la película del finde', cost: 60 },
+    { id: 2, title: '🍦 Un postre o merienda especial', cost: 45 },
+    { id: 3, title: '🕹️ 20 minutos extra de consola/tablet', cost: 80 }
+  ],
+  adventures: [],
+  studyCount: 0
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(defaultState));
+    return { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateTopbar();
+}
+
+function playBeep(freq = 520, duration = 0.12) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function selectGender(g) {
+  selectedGenderTemp = g;
+  document.getElementById('optBoy').classList.toggle('selected', g === 'hombre');
+  document.getElementById('optGirl').className = 'gender-option' + (g === 'mujer' ? ' selected girl' : '');
+  playBeep(600, 0.08);
+}
+
+function finishOnboarding() {
+  const name = document.getElementById('obName').value.trim();
+  const age = parseInt(document.getElementById('obAge').value, 10);
+  if (!name) return showToast('¡Escribe tu nombre primero!');
+  if (!age || age < 3 || age > 17) return showToast('Pon tu edad (entre 3 y 17 años)');
+  if (!selectedGenderTemp) return showToast('Elige si eres Hombre o Mujer');
+
+  state.user = {
+    name,
+    age,
+    gender: selectedGenderTemp,
+    createdAt: new Date().toLocaleDateString('es-ES')
+  };
+  saveState();
+  applyUserTheme();
+  playBeep(760, 0.18);
+  goHub();
+  showToast(`¡Bienvenido/a, ${name}! Tienes 1 Llave 🔑 de regalo`);
+}
+
+function applyUserTheme() {
+  if (!state.user) return;
+  document.body.classList.remove('theme-boy', 'theme-girl');
+  document.body.classList.add(state.user.gender === 'mujer' ? 'theme-girl' : 'theme-boy');
+}
+
+function grantRewards(xpAmount, coinsAmount, keysAmount = 0) {
+  state.xp += xpAmount;
+  state.coins += coinsAmount;
+  state.keys += keysAmount;
+  const newLevel = Math.floor(state.xp / 100) + 1;
+  if (newLevel > state.level) {
+    state.level = newLevel;
+    state.keys += 1;
+    showToast(`🎉 ¡Subiste al Nivel ${state.level}! +1 Llave 🔑 extra`);
+    playBeep(880, 0.25);
+  }
+  saveState();
+}
+
+function updateTopbar() {
+  if (!state.user) return;
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('topLevel').textContent = state.level;
+  document.getElementById('topCoins').textContent = state.coins;
+  document.getElementById('topKeys').textContent = state.keys;
+
+  const isGirl = state.user.gender === 'mujer';
+  const titleRank = isGirl
+    ? (state.level >= 5 ? 'Capitana Estelar' : state.level >= 3 ? 'Exploradora Galáctica' : 'Aprendiz Valiente')
+    : (state.level >= 5 ? 'Capitán Estelar' : state.level >= 3 ? 'Explorador Galáctico' : 'Aprendiz Valiente');
+
+  document.getElementById('headerSubtitle').textContent = `${state.user.name} · ${state.user.age} años`;
+  document.getElementById('heroGreeting').textContent = `¡Hola, ${state.user.name}! ${isGirl ? '👧✨' : '👦⚡'}`;
+  document.getElementById('heroRankText').textContent = `${titleRank} · Nivel ${state.level}`;
+
+  const currentLevelXp = state.xp % 100;
+  document.getElementById('xpLabel').textContent = `${currentLevelXp} / 100 ⭐`;
+  document.getElementById('xpBar').style.width = `${currentLevelXp}%`;
+
+  const doneCount = state.missions.filter(m => m.done).length;
+  document.getElementById('tagMisiones').textContent = `${doneCount}/${state.missions.length}`;
+  document.getElementById('tagGender').textContent = isGirl ? 'Mujer' : 'Hombre';
+  document.getElementById('hubAvatarIcon').textContent = isGirl ? '🦸‍♀️' : '🦸‍♂️';
+}
+
+function hideAllScreens() {
+  if (activeTimer) {
+    clearInterval(activeTimer);
+    activeTimer = null;
+  }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+}
+
+function goHub() {
+  if (!state.user) return;
+  hideAllScreens();
+  applyUserTheme();
+  updateTopbar();
+  document.getElementById('screen-hub').classList.add('active');
+}
+
+function openModule(mod) {
+  hideAllScreens();
+  document.getElementById(`screen-${mod}`).classList.add('active');
+  playBeep(540, 0.08);
+  if (mod === 'misiones') renderMissions();
+  if (mod === 'estudio') setStudyMode('math');
+  if (mod === 'juegos') renderArcade();
+  if (mod === 'aventuras') renderAdventures();
+  if (mod === 'tienda') renderRewards();
+  if (mod === 'perfil') renderProfile();
+}
+
+/* MISIONES */
+function renderMissions() {
+  const list = document.getElementById('missionsList');
+  list.innerHTML = '';
+  state.missions.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'list-item' + (m.done ? ' done' : '');
+    div.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:1.3rem;">${m.done ? '✅' : '⬜'}</span>
+        <span style="font-weight:700; text-decoration:${m.done ? 'line-through' : 'none'}">${m.text}</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        ${!m.done ? `<button class="btn btn-success btn-sm" onclick="completeMission(${m.id})">¡Hecho! +1 🔑</button>` : `<button class="btn btn-ghost btn-sm" onclick="resetMission(${m.id})">Repetir</button>`}
+        <button class="btn btn-ghost btn-sm" onclick="deleteMission(${m.id})">✕</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addMission() {
+  const inp = document.getElementById('newMissionInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  state.missions.push({ id: Date.now(), text, done: false });
+  inp.value = '';
+  saveState();
+  renderMissions();
+  playBeep(620, 0.09);
+}
+
+function completeMission(id) {
+  const m = state.missions.find(x => x.id === id);
+  if (!m || m.done) return;
+  m.done = true;
+  grantRewards(25, 15, 1);
+  renderMissions();
+  playBeep(780, 0.16);
+  showToast('🎯 ¡Misión cumplida! +25 ⭐, +15 🪙 y +1 Llave 🔑');
+}
+
+function resetMission(id) {
+  const m = state.missions.find(x => x.id === id);
+  if (m) m.done = false;
+  saveState();
+  renderMissions();
+}
+
+function deleteMission(id) {
+  state.missions = state.missions.filter(x => x.id !== id);
+  saveState();
+  renderMissions();
+}
+
+/* ESTUDIO */
+let currentAnswer = null;
+
+function setStudyMode(mode) {
+  const area = document.getElementById('studyArea');
+  if (mode === 'math') {
+    const a = Math.floor(Math.random() * 12) + 3;
+    const b = Math.floor(Math.random() * 12) + 2;
+    currentAnswer = String(a * b);
+    area.innerHTML = `
+      <div style="text-align:center; padding:16px;">
+        <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:8px;">Resuelve esta multiplicación para ganar +1 Llave 🔑</div>
+        <div style="font-size:2.2rem; font-weight:900; margin-bottom:14px;">${a} × ${b} = ?</div>
+        <div class="row-inline" style="justify-content:center;">
+          <input type="number" id="studyInput" class="input" style="max-width:160px; text-align:center;" placeholder="Respuesta">
+          <button class="btn btn-success" onclick="checkStudyAnswer('math')">Comprobar</button>
+        </div>
+      </div>
+    `;
+  } else if (mode === 'english') {
+    const words = [
+      { es: 'Espacio / Universo', en: 'space' },
+      { es: 'Estrella', en: 'star' },
+      { es: 'Cohete', en: 'rocket' },
+      { es: 'Libro', en: 'book' },
+      { es: 'Amigo / Amiga', en: 'friend' },
+      { es: 'Perro', en: 'dog' },
+      { es: 'Llave', en: 'key' }
+    ];
+    const pick = words[Math.floor(Math.random() * words.length)];
+    currentAnswer = pick.en.toLowerCase();
+    area.innerHTML = `
+      <div style="text-align:center; padding:16px;">
+        <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:8px;">Escribe en inglés la palabra:</div>
+        <div style="font-size:1.9rem; font-weight:900; margin-bottom:14px;">"${pick.es}"</div>
+        <div class="row-inline" style="justify-content:center;">
+          <input type="text" id="studyInput" class="input" style="max-width:200px; text-align:center;" placeholder="En inglés...">
+          <button class="btn btn-success" onclick="checkStudyAnswer('english')">Comprobar</button>
+        </div>
+      </div>
+    `;
+  } else {
+    area.innerHTML = `
+      <div style="text-align:center; padding:16px;">
+        <div style="font-size:1.1rem; font-weight:700; margin-bottom:10px;">📖 ¿Has terminado tu bloque de lectura de hoy?</div>
+        <button class="btn btn-gold" onclick="claimReading()">¡Sí, he leído hoy! (+20 ⭐ y +1 🔑)</button>
+      </div>
+    `;
+  }
+}
+
+function checkStudyAnswer(mode) {
+  const val = (document.getElementById('studyInput').value || '').trim().toLowerCase();
+  if (val === currentAnswer) {
+    state.studyCount += 1;
+    grantRewards(20, 10, 1);
+    playBeep(820, 0.16);
+    showToast('🧠 ¡Correcto! +20 ⭐, +10 🪙 y +1 Llave 🔑');
+    setStudyMode(mode);
+  } else {
+    playBeep(240, 0.15);
+    showToast('¡Casi! Inténtalo otra vez 💪');
+  }
+}
+
+function claimReading() {
+  state.studyCount += 1;
+  grantRewards(20, 10, 1);
+  playBeep(780, 0.16);
+  showToast('📖 ¡Genial! Lectura registrada (+1 Llave 🔑)');
+}
+
+/* SALA ARCADE */
+const gamesMeta = [
+  { id: 'memory', name: '🧩 Memoria Galáctica', desc: 'Encuentra todas las parejas de iconos espaciales.', cost: 0 },
+  { id: 'space', name: '🚀 Cazador de Estrellas', desc: 'Atrapa estrellas fugaces antes de que se acabe el tiempo.', cost: 2 },
+  { id: 'mathblitz', name: '⚡ Cálculo Relámpago', desc: 'Suma rápido contra el reloj para ganar monedas extra.', cost: 3 },
+  { id: 'treasure', name: '💎 Cofre Misterioso', desc: 'Adivina el código secreto de 1 a 10 con pistas.', cost: 4 }
+];
+
+function renderArcade() {
+  document.getElementById('arcadeKeysDisplay').textContent = `${state.keys} 🔑`;
+  const grid = document.getElementById('gamesCatalog');
+  grid.innerHTML = '';
+  gamesMeta.forEach(g => {
+    const unlocked = !!state.unlockedGames[g.id];
+    const card = document.createElement('div');
+    card.className = 'game-box' + (unlocked ? '' : ' locked');
+    card.innerHTML = `
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3>${g.name}</h3>
+          <span class="card-tag" style="position:static;">${unlocked ? '✅ Abierto' : `🔒 ${g.cost} 🔑`}</span>
+        </div>
+        <p style="font-size:0.86rem; color:var(--text-muted);">${g.desc}</p>
+      </div>
+      <div>
+        ${unlocked
+          ? `<button class="btn" style="width:100%;" onclick="launchGame('${g.id}')">▶️ Jugar Ahora</button>`
+          : `<button class="btn btn-gold" style="width:100%;" onclick="unlockGame('${g.id}', ${g.cost})">🔓 Desbloquear (${g.cost} 🔑)</button>`
+        }
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function unlockGame(id, cost) {
+  if (state.keys < cost) {
+    playBeep(240, 0.15);
+    return showToast(`Te faltan llaves 🔑 (necesitas ${cost}). ¡Haz misiones o retos!`);
+  }
+  state.keys -= cost;
+  state.unlockedGames[id] = true;
+  saveState();
+  renderArcade();
+  playBeep(880, 0.22);
+  showToast('🎉 ¡Nuevo juego desbloqueado!');
+}
+
+function closeGame() {
+  if (activeTimer) {
+    clearInterval(activeTimer);
+    activeTimer = null;
+  }
+  document.getElementById('activeGamePanel').style.display = 'none';
+}
+
+function launchGame(id) {
+  if (activeTimer) {
+    clearInterval(activeTimer);
+    activeTimer = null;
+  }
+  const panel = document.getElementById('activeGamePanel');
+  const title = document.getElementById('activeGameTitle');
+  const body = document.getElementById('activeGameBody');
+  panel.style.display = 'block';
+
+  if (id === 'memory') {
+    title.textContent = '🧩 Memoria Galáctica';
+    const icons = ['🚀', '🪐', '⭐', '🛸', '🌙', '☄️'];
+    const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+    let flipped = [];
+    let matched = 0;
+
+    body.innerHTML = `<div class="memory-grid" id="memGrid"></div>`;
+    const grid = document.getElementById('memGrid');
+    deck.forEach((sym) => {
+      const tile = document.createElement('div');
+      tile.className = 'mem-tile';
+      tile.textContent = '❓';
+      tile.onclick = () => {
+        if (tile.classList.contains('revealed') || flipped.length === 2) return;
+        tile.classList.add('revealed');
+        tile.textContent = sym;
+        flipped.push({ tile, sym });
+        playBeep(560, 0.06);
+        if (flipped.length === 2) {
+          if (flipped[0].sym === flipped[1].sym) {
+            matched += 2;
+            flipped = [];
+            playBeep(780, 0.12);
+            if (matched === deck.length) {
+              grantRewards(15, 10, 0);
+              showToast('🎉 ¡Completaste Memoria Galáctica! +15 ⭐ y +10 🪙');
+            }
+          } else {
+            setTimeout(() => {
+              flipped.forEach(f => {
+                f.tile.classList.remove('revealed');
+                f.tile.textContent = '❓';
+              });
+              flipped = [];
+            }, 650);
+          }
+        }
+      };
+      grid.appendChild(tile);
+    });
+  } else if (id === 'space') {
+    title.textContent = '🚀 Cazador de Estrellas';
+    let score = 0;
+    let timeLeft = 15;
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; font-weight:800;">
+        <span>Puntos: <span id="spScore">0</span></span>
+        <span>Tiempo: <span id="spTime">15</span>s</span>
+      </div>
+      <div class="space-arena" id="spArena">
+        <div class="space-target" id="spTarget" style="top:40%; left:45%;">⭐</div>
+      </div>
+    `;
+    const target = document.getElementById('spTarget');
+    const moveTarget = () => {
+      target.style.top = (Math.random() * 75 + 5) + '%';
+      target.style.left = (Math.random() * 82 + 5) + '%';
+    };
+    target.onclick = () => {
+      if (timeLeft <= 0) return;
+      score += 1;
+      document.getElementById('spScore').textContent = score;
+      playBeep(700, 0.06);
+      moveTarget();
+    };
+    activeTimer = setInterval(() => {
+      timeLeft -= 1;
+      const el = document.getElementById('spTime');
+      if (el) el.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(activeTimer);
+        activeTimer = null;
+        const coinsWon = Math.max(5, score);
+        grantRewards(15, coinsWon, 0);
+        showToast(`🚀 ¡Tiempo! Atrapaste ${score} estrellas (+${coinsWon} 🪙)`);
+      }
+    }, 1000);
+  } else if (id === 'mathblitz') {
+    title.textContent = '⚡ Cálculo Relámpago';
+    let streak = 0;
+    const nextQ = () => {
+      const x = Math.floor(Math.random() * 15) + 1;
+      const y = Math.floor(Math.random() * 15) + 1;
+      body.innerHTML = `
+        <div style="text-align:center; padding:10px;">
+          <div style="font-weight:700; margin-bottom:8px;">Racha: ${streak} 🔥</div>
+          <div style="font-size:2rem; font-weight:900; margin-bottom:12px;">${x} + ${y} = ?</div>
+          <div class="row-inline" style="justify-content:center;">
+            <input type="number" id="mbAns" class="input" style="max-width:140px; text-align:center;">
+            <button class="btn btn-success" id="mbBtn">Responder</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('mbBtn').onclick = () => {
+        const val = parseInt(document.getElementById('mbAns').value, 10);
+        if (val === x + y) {
+          streak += 1;
+          playBeep(760, 0.08);
+          if (streak % 3 === 0) {
+            grantRewards(15, 10, 0);
+            showToast('⚡ ¡Racha de 3! +15 ⭐ y +10 🪙');
+          }
+          nextQ();
+        } else {
+          streak = 0;
+          playBeep(250, 0.14);
+          showToast('¡Ups! Vuelve a empezar la racha');
+          nextQ();
+        }
+      };
+    };
+    nextQ();
+  } else if (id === 'treasure') {
+    title.textContent = '💎 Cofre Misterioso';
+    const secret = Math.floor(Math.random() * 10) + 1;
+    let tries = 3;
+    body.innerHTML = `
+      <div style="text-align:center; padding:10px;">
+        <p style="margin-bottom:10px;">Adivina el número secreto del cofre (del <strong>1 al 10</strong>). Te quedan <strong id="trTries">3</strong> intentos.</p>
+        <div class="row-inline" style="justify-content:center;">
+          <input type="number" id="trGuess" class="input" min="1" max="10" style="max-width:130px; text-align:center;">
+          <button class="btn btn-gold" id="trBtn">Abrir Cofre</button>
+        </div>
+        <div id="trHint" style="margin-top:10px; font-weight:700; color:var(--accent);"></div>
+      </div>
+    `;
+    document.getElementById('trBtn').onclick = () => {
+      const g = parseInt(document.getElementById('trGuess').value, 10);
+      if (!g) return;
+      if (g === secret) {
+        grantRewards(25, 20, 0);
+        playBeep(900, 0.2);
+        showToast('💎 ¡Abriste el cofre! +25 ⭐ y +20 🪙');
+        launchGame('treasure');
+      } else {
+        tries -= 1;
+        document.getElementById('trTries').textContent = tries;
+        if (tries <= 0) {
+          showToast(`Era el ${secret}. ¡Prueba con otro cofre!`);
+          launchGame('treasure');
+        } else {
+          document.getElementById('trHint').textContent = g < secret ? 'Pista: El número es MÁS ALTO ⬆️' : 'Pista: El número es MÁS BAJO ⬇️';
+        }
+      }
+    };
+  }
+}
+
+/* AVENTURAS */
+function saveAdventure() {
+  const title = document.getElementById('advTitle').value.trim();
+  const text = document.getElementById('advText').value.trim();
+  if (!title || !text) return showToast('Escribe un título y tu historia');
+  state.adventures.unshift({
+    id: Date.now(),
+    title,
+    text,
+    date: new Date().toLocaleDateString('es-ES')
+  });
+  document.getElementById('advTitle').value = '';
+  document.getElementById('advText').value = '';
+  grantRewards(20, 10, 0);
+  renderAdventures();
+  playBeep(740, 0.14);
+  showToast('🚀 ¡Aventura guardada! +20 ⭐ y +10 🪙');
+}
+
+function renderAdventures() {
+  const list = document.getElementById('adventuresList');
+  list.innerHTML = state.adventures.length ? '' : '<p style="color:var(--text-muted);">Aún no hay historias guardadas. ¡Crea la primera arriba!</p>';
+  state.adventures.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.style.flexDirection = 'column';
+    div.style.alignItems = 'flex-start';
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; width:100%;">
+        <strong>🚀 ${a.title}</strong>
+        <span style="font-size:0.8rem; color:var(--text-muted);">${a.date}</span>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">${a.text}</p>
+    `;
+    list.appendChild(div);
+  });
+}
+
+/* TIENDA */
+function renderRewards() {
+  const list = document.getElementById('rewardsList');
+  list.innerHTML = '';
+  state.rewards.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <div>
+        <strong>${r.title}</strong>
+        <div style="font-size:0.84rem; color:#fde047;">Cuesta ${r.cost} 🪙</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-gold btn-sm" onclick="buyReward(${r.id})">Canjear</button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteReward(${r.id})">✕</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addReward() {
+  const title = document.getElementById('rewardName').value.trim();
+  const cost = parseInt(document.getElementById('rewardCost').value, 10);
+  if (!title || !cost || cost < 5) return showToast('Pon nombre y monedas del premio');
+  state.rewards.push({ id: Date.now(), title, cost });
+  document.getElementById('rewardName').value = '';
+  document.getElementById('rewardCost').value = '';
+  saveState();
+  renderRewards();
+}
+
+function buyReward(id) {
+  const r = state.rewards.find(x => x.id === id);
+  if (!r) return;
+  if (state.coins < r.cost) {
+    playBeep(240, 0.14);
+    return showToast('¡Aún te faltan monedas 🪙! Completa misiones o juegos.');
+  }
+  state.coins -= r.cost;
+  saveState();
+  playBeep(860, 0.2);
+  showToast(`🎁 ¡Premio canjeado: ${r.title}!`);
+}
+
+function deleteReward(id) {
+  state.rewards = state.rewards.filter(x => x.id !== id);
+  saveState();
+  renderRewards();
+}
+
+/* PERFIL */
+function renderProfile() {
+  const u = state.user;
+  const isGirl = u.gender === 'mujer';
+  document.getElementById('profileSummary').innerHTML = `
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+      <div style="font-size:3.2rem;">${isGirl ? '🦸‍♀️' : '🦸‍♂️'}</div>
+      <div>
+        <h3 style="font-size:1.35rem;">${u.name}</h3>
+        <p style="color:var(--text-muted);">Edad: <strong>${u.age} años</strong> · Perfil: <strong>${isGirl ? 'Mujer' : 'Hombre'}</strong></p>
+        <p style="color:var(--text-muted); margin-top:4px;">Nivel <strong>${state.level}</strong> · ${state.xp} ⭐ totales · ${state.studyCount} retos completados</p>
+      </div>
+    </div>
+  `;
+}
+
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `evo-kids-${state.user.name.toLowerCase()}.json`;
+  a.click();
+  showToast('💾 Copia descargada');
+}
+
+function importProgress(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.user) return showToast('Archivo no válido');
+      state = { ...defaultState, ...parsed };
+      saveState();
+      goHub();
+      showToast('✅ Progreso cargado');
+    } catch (e) {
+      showToast('Error al leer el archivo');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAll() {
+  if (!confirm('¿Seguro que quieres borrar todos los datos y empezar de nuevo?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+/* BACKGROUND STARS */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({ length: 45 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2 + 0.6,
+    s: Math.random() * 0.4 + 0.1
+  }));
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function animateStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  stars.forEach(st => {
+    st.y -= st.s;
+    if (st.y < 0) st.y = canvas.height;
+    ctx.beginPath();
+    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  requestAnimationFrame(animateStars);
+}
+animateStars();
+
+/* INIT */
+if (state.user) {
+  goHub();
+}
+</script>
+</body>
+</html>
